@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harorat va namlik datchigi — Arduino darsi</title>
+<style>
+:root{--bg:#eef4ff;--card:#fff;--ink:#1e293b;--mut:#64748b;--blue:#2563eb;--blue2:#dbeafe;--green:#16a34a;--green2:#dcfce7;--red:#dc2626;--red2:#fee2e2;--orange:#f59e0b;--orange2:#fef3c7;--line:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:17px}
+header{background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;padding:26px 16px 18px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(22px,4vw,34px)}
+header p{margin:0;opacity:.92}
+#nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px 10px;justify-content:center;flex-wrap:wrap}
+#nav button{border:0;background:var(--blue2);color:#1e3a8a;padding:9px 14px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+#nav button.active{background:var(--blue);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 50px}
+.tab{display:none}.tab.active{display:block}
+h2{font-size:26px;margin:6px 0 14px;color:#1e3a8a}
+h3{margin:0 0 8px;color:#1e3a8a}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(30,64,175,.08)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.note{border-left:6px solid var(--orange);background:var(--orange2);padding:10px 14px;border-radius:8px;margin:12px 0}
+.ok{border-left-color:var(--green);background:var(--green2)}
+.bad{border-left-color:var(--red);background:var(--red2)}
+.info{border-left-color:var(--blue);background:var(--blue2)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eff6ff}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:14px;background:var(--blue2);color:#1e40af}
+.btn{border:0;background:var(--blue);color:#fff;padding:10px 18px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:#e2e8f0;color:#1e293b}
+.btn.red{background:var(--red)}.btn.green{background:var(--green)}.btn.orange{background:var(--orange);color:#1e293b}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{border:2px solid var(--line);background:#fff;padding:8px 16px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px}
+.seg button.active{border-color:var(--blue);background:var(--blue2);color:#1e3a8a}
+.pic{text-align:center}.pic svg{max-width:190px;width:100%;height:auto}
+svg{max-width:100%;height:auto}
+ul,ol{padding-left:22px;margin:6px 0}
+li{margin:4px 0}
+.code{position:relative;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:14px;overflow-x:auto;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.5;white-space:pre;margin:8px 0}
+.code .c{color:#7dd3a8}.code .p{color:#f9a8d4}.code .k{color:#93c5fd;font-weight:700}.code .s{color:#fde68a}.code .f{color:#fdba74}.code .n{color:#c4b5fd}
+.copy{float:right;margin:-4px 0 6px 8px}
+.big{font-size:42px;font-weight:800;line-height:1.1}
+.bar{height:16px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#2563eb);transition:width .3s}
+.bar.t i{background:linear-gradient(90deg,#38bdf8,#facc15,#ef4444)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.serial{background:#020617;color:#4ade80;font-family:Consolas,monospace;font-size:14px;border-radius:10px;padding:10px;height:230px;overflow:auto;white-space:pre-wrap}
+.chip{display:inline-block;padding:6px 12px;border-radius:12px;font-weight:700;margin:3px 4px 3px 0}
+.quizq{font-size:20px;font-weight:700;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;margin:8px 0;font-size:17px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue);background:var(--blue2)}
+.opt.right{border-color:var(--green);background:var(--green2)}
+.opt.wrong{border-color:var(--red);background:var(--red2)}
+.prog{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;background:var(--green);transition:width .3s}
+.lcd{background:#14532d;color:#bbf7d0;font-family:Consolas,monospace;border-radius:14px;padding:14px 18px;font-size:26px;border:4px solid #052e16;display:inline-block;min-width:260px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.acts button{padding:14px 8px;font-size:17px}
+.wirebox svg{background:#f8fafc;border-radius:14px;border:2px solid var(--line);width:100%}
+.ap,.sp{cursor:pointer}.ap:hover{fill:#facc15}.sp:hover{stroke:#f59e0b;stroke-width:4}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+footer{text-align:center;color:var(--mut);padding:20px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌡️💧 Harorat va namlik datchigi</h1>
+  <p>DHT11 • DHT22 • TMP36 — Arduino bilan tanishamiz (7-sinf uchun interaktiv dars)</p>
+</header>
+<nav id="nav">
+  <button data-t="t-intro" class="active">1. Kirish</button>
+  <button data-t="t-sensors">2. Datchiklar</button>
+  <button data-t="t-wiring">3. Ulash</button>
+  <button data-t="t-code">4. Arduino dasturi</button>
+  <button data-t="t-sim">5. Simulyatsiya</button>
+  <button data-t="t-games">6. O‘yinlar 🎮</button>
+</nav>
+<main>
+
+<!-- ===================== 1. KIRISH ===================== -->
+<section id="t-intro" class="tab active">
+  <h2>Bugun nimani o‘rganamiz?</h2>
+  <div class="card">
+    <p>Siz uyda va maktabda «bugun issiq», «xona dim» deb gapirasiz. Lekin <b>aniq son</b> bilan aytish uchun maxsus asbob kerak — <b>datchik</b> (sensor). Bugun biz Arduino yordamida <b>haroratni</b> va <b>namlikni</b> o‘lchaydigan datchiklar bilan ishlaymiz.</p>
+    <div class="grid g3">
+      <div class="note info"><b>🎯 Maqsad</b><br>Datchikni Arduinoga to‘g‘ri ulash, dastur yuklash va natijani kompyuter ekranida ko‘rish.</div>
+      <div class="note ok"><b>🧠 O‘rganamiz</b><br>Harorat nima, namlik nima, DHT11, DHT22, TMP36 farqi, simlarni ulash, kod yozish.</div>
+      <div class="note"><b>🎮 Mustahkamlaymiz</b><br>3 ta o‘yin: viktorina, simlarni o‘zingiz ulash va issiqxona qo‘riqchisi.</div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>🌡️ Harorat nima?</h3>
+      <p>Harorat — narsa yoki havo qanchalik <b>issiq yoki sovuq</b> ekanligini ko‘rsatadigan son. U <b>gradus Selsiy (°C)</b> bilan o‘lchanadi.</p>
+      <ul><li>Suv 0 °C da muzlaydi, 100 °C da qaynaydi.</li><li>Xonada qulay harorat taxminan 20–25 °C.</li><li>Insonning tana harorati taxminan 36,6 °C.</li></ul>
+    </div>
+    <div class="card">
+      <h3>💧 Namlik nima?</h3>
+      <p>Havoda ko‘zga ko‘rinmaydigan <b>suv bug‘i</b> bor. Uning miqdori <b>nisbiy namlik</b> deyiladi va <b>foiz (%)</b> bilan o‘lchanadi.</p>
+      <ul><li><b>0 %</b> — mutlaqo quruq havo (cho‘ldagidek).</li><li><b>100 %</b> — havo suv bug‘iga to‘la (tuman, yomg‘ir paytidek).</li><li>Xonada qulay namlik: <b>40–60 %</b>.</li></ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🏠 Namlik va haroratni nima uchun o‘lchaymiz?</h3>
+    <div class="grid g3">
+      <div>🌱 <b>Issiqxona</b>: o‘simliklar uchun to‘g‘ri sharoit yaratish.</div>
+      <div>🏫 <b>Sinf xonasi</b>: havo juda quruq yoki nam bo‘lsa, shamollatish kerakligini bilish.</div>
+      <div>🌦️ <b>Ob-havo stansiyasi</b>: ob-havo ma’lumotlarini yig‘ish.</div>
+      <div>📦 <b>Omborxona</b>: mahsulotlar (meva, dori) buzilmasligi uchun.</div>
+      <div>🐣 <b>Inkubator</b>: tuxum uchun aniq harorat va namlik.</div>
+      <div>🎻 <b>Muzey va kutubxona</b>: qadimiy kitoblarni saqlash.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🧰 Kerakli jihozlar</h3>
+    <ul>
+      <li>Arduino UNO (1 ta) va USB kabel</li>
+      <li>Datchik: <b>DHT11</b> yoki <b>DHT22</b> yoki <b>TMP36</b> (1 ta)</li>
+      <li>3 ta ulash simi (“papa–mama” yoki “papa–papa”): qizil, qora va yashil/sariq</li>
+      <li>Kompyuter va <b>Arduino IDE</b> dasturi</li>
+      <li>(Ixtiyoriy) LED va 220 Ω rezistor — ogohlantirish uchun</li>
+    </ul>
+    <div class="note bad"><b>⚠️ Xavfsizlik qoidasi:</b> Simlarni ulashdan oldin Arduino USB kabelini <b>kompyuterdan uzing</b>. Qizil (+) va qora (–) simlarni hech qachon bir-biriga tekkizmang!</div>
+  </div>
+  <p style="text-align:center"><button class="btn" onclick="showTab('t-sensors')">Keyingi: Datchiklar bilan tanishamiz →</button></p>
+</section>
+
+<!-- ===================== 2. DATCHIKLAR ===================== -->
+<section id="t-sensors" class="tab">
+  <h2>Datchiklar bilan tanishamiz</h2>
+  <div class="grid g3">
+    <div class="card pic"><div id="pic-dht11"></div><h3>DHT11</h3><span class="pill">harorat + namlik</span>
+      <p style="text-align:left">Ko‘k rangli, arzon va oddiy datchik. Maktab to‘garaklari uchun juda qulay.</p></div>
+    <div class="card pic"><div id="pic-dht22"></div><h3>DHT22 (AM2302)</h3><span class="pill">harorat + namlik</span>
+      <p style="text-align:left">Oq rangli, DHT11 dan aniqroq va keng diapazonli. Biroz qimmatroq.</p></div>
+    <div class="card pic"><div id="pic-tmp36"></div><h3>TMP36</h3><span class="pill">faqat harorat</span>
+      <p style="text-align:left">Qora rangli, kichkina “yarim silindr” shaklida. Namlikni o‘lchay olmaydi, lekin haroratni tez beradi.</p></div>
+  </div>
+
+  <div class="card scroll">
+    <h3>📋 Datchiklarni solishtiramiz</h3>
+    <table>
+      <tr><th>Xususiyat</th><th>DHT11</th><th>DHT22</th><th>TMP36</th></tr>
+      <tr><td>Nimani o‘lchaydi</td><td>Harorat va namlik</td><td>Harorat va namlik</td><td>Faqat harorat</td></tr>
+      <tr><td>Harorat oralig‘i</td><td>0 … 50 °C</td><td>−40 … 80 °C</td><td>−40 … 125 °C</td></tr>
+      <tr><td>Harorat aniqligi</td><td>± 2 °C</td><td>± 0,5 °C</td><td>± 1–2 °C</td></tr>
+      <tr><td>Namlik oralig‘i</td><td>20 … 80 %</td><td>0 … 100 %</td><td>— (o‘lchamaydi)</td></tr>
+      <tr><td>Namlik aniqligi</td><td>± 5 %</td><td>± 2–5 %</td><td>—</td></tr>
+      <tr><td>Signal turi</td><td>Raqamli (DATA)</td><td>Raqamli (DATA)</td><td>Analog (Vout)</td></tr>
+      <tr><td>Ovqatlanish (VCC)</td><td>3,3 – 5,5 V</td><td>3,3 – 6 V</td><td>2,7 – 5,5 V</td></tr>
+      <tr><td>Necha soniyada o‘lchaydi</td><td>1 soniyada 1 marta</td><td>2 soniyada 1 marta</td><td>Deyarli darhol</td></tr>
+      <tr><td>Narxi</td><td>Arzon</td><td>O‘rtacha</td><td>Arzon</td></tr>
+      <tr><td>Oyoqchalar</td><td>3 (modul) yoki 4</td><td>3 (modul) yoki 4</td><td>3</td></tr>
+    </table>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>🔍 DHT11 va DHT22 ichida nima bor?</h3>
+      <ol>
+        <li><b>Namlik sezuvchi</b> — ikki metall plastinka va ular orasidagi maxsus material. Havodagi namlik o‘zgarsa, materialning elektr xususiyati ham o‘zgaradi.</li>
+        <li><b>Termistor</b> — harorat o‘zgarganda qarshiligi o‘zgaradigan detal.</li>
+        <li><b>Kichik chip</b> — shu o‘zgarishlarni raqamga aylantiradi va <b>bitta DATA simi</b> orqali Arduinoga yuboradi.</li>
+      </ol>
+      <div class="note info">Shuning uchun DHT datchiklari <b>raqamli</b>: Arduino tayyor son oladi.</div>
+    </div>
+    <div class="card">
+      <h3>🔍 TMP36 qanday ishlaydi?</h3>
+      <p>TMP36 ichidagi kremniy qismi harorat oshgani sari chiqishdagi <b>kuchlanishni</b> oshiradi:</p>
+      <ul><li>Har <b>1 °C</b> ga <b>10 mV</b> (0,01 V) qo‘shiladi.</li><li><b>25 °C</b> da chiqish kuchlanishi <b>0,75 V</b>.</li></ul>
+      <p>Arduino bu kuchlanishni <code>analogRead()</code> bilan <b>0…1023</b> sonlari ko‘rinishida o‘qiydi va formula bilan gradusga aylantiramiz:</p>
+      <div class="note ok"><b>Harorat = (kuchlanish − 0,5) × 100</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🤔 Qaysi datchikni tanlaymiz?</h3>
+    <ul>
+      <li>Maktab tajribasi, arzon va oddiy → <b>DHT11</b>.</li>
+      <li>Aniqroq o‘lchash, sovuq joy (−10 °C) yoki juda quruq/nam havo → <b>DHT22</b>.</li>
+      <li>Faqat harorat kerak, javob tez bo‘lishi kerak → <b>TMP36</b>.</li>
+    </ul>
+    <div class="note">⚠️ <b>Esda tuting:</b> DHT11 yoki DHT22 ni 1–2 soniyadan tez-tez o‘qib bo‘lmaydi, aks holda xato qiymat chiqadi.</div>
+  </div>
+  <p style="text-align:center"><button class="btn" onclick="showTab('t-wiring')">Keyingi: Arduinoga ulaymiz →</button></p>
+</section>
+
+<!-- ===================== 3. ULASH ===================== -->
+<section id="t-wiring" class="tab">
+  <h2>Datchikni Arduinoga qanday ulaymiz?</h2>
+  <div class="card">
+    <p>Har bir datchikda <b>3 ta oyoqcha</b> bor (modul ko‘rinishida). Ular:</p>
+    <ul>
+      <li><b style="color:#e11d48">VCC (+)</b> — datchikka <b>ovqat</b> beradi → Arduinoning <b>5V</b> pini.</li>
+      <li><b>GND (–)</b> — “yer”, minus → Arduinoning <b>GND</b> pini.</li>
+      <li><b style="color:#16a34a">DATA / Vout</b> — datchik <b>ma’lumot yuboradigan</b> sim → DHT uchun raqamli <b>D2</b>, TMP36 uchun analog <b>A0</b>.</li>
+    </ul>
+    <div class="seg" id="wireSeg"></div>
+    <div class="wirebox" id="wireStatic"></div>
+    <div class="scroll"><table id="wireTable"></table></div>
+    <div class="note">📌 <b>Muhim:</b> Har xil ishlab chiqaruvchi modullarida oyoqchalar tartibi farq qilishi mumkin. Har doim datchik ustidagi yozuvlarga (<b>VCC, DATA, GND</b> yoki <b>+, OUT, –</b>) qarang!</div>
+    <div class="note info">ℹ️ Agar 4 oyoqchali “yalang‘och” DHT datchigi bo‘lsa: 1 – VCC, 2 – DATA, 3 – ishlatilmaydi, 4 – GND. DATA bilan VCC orasiga <b>10 kΩ rezistor</b> qo‘yiladi. Modullarda bu rezistor tayyor o‘rnatilgan.</div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>✅ Ulash tartibi</h3>
+      <ol>
+        <li>Arduino USB kabelini kompyuterdan <b>uzing</b>.</li>
+        <li><b style="color:#e11d48">Qizil sim:</b> datchik VCC → Arduino <b>5V</b>.</li>
+        <li><b>Qora sim:</b> datchik GND → Arduino <b>GND</b>.</li>
+        <li><b style="color:#16a34a">Yashil sim:</b> datchik DATA → Arduino <b>D2</b> (TMP36 bo‘lsa Vout → <b>A0</b>).</li>
+        <li>Simlarni qayta tekshiring.</li>
+        <li>USB kabelni ulang va dastur yuklang.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>🔧 TMP36 ni to‘g‘ri tutish</h3>
+      <p>TMP36 ning <b>yassi tomoni</b> o‘zingizga qarab turganda, oyoqchalar chapdan o‘ngga: <b>+Vs → Vout → GND</b>.</p>
+      <div class="note bad">TMP36 ni teskari ulasangiz, u <b>juda qizib ketadi</b> va kuyishi mumkin. Agar datchik qizib qolsa, darhol USB ni uzing!</div>
+    </div>
+  </div>
+  <p style="text-align:center"><button class="btn" onclick="showTab('t-code')">Keyingi: Arduino dasturi →</button></p>
+</section>
+
+<!-- ===================== 4. DASTUR ===================== -->
+<section id="t-code" class="tab">
+  <h2>Arduino dasturi</h2>
+  <div class="card">
+    <h3>📚 Avval kutubxonani o‘rnatamiz (DHT uchun)</h3>
+    <p><b>Kutubxona</b> — boshqalar yozib qo‘ygan tayyor kodlar to‘plami. DHT datchigi uchun uni bir marta o‘rnatish kerak:</p>
+    <ol>
+      <li>Arduino IDE ni oching.</li>
+      <li><b>Sketch → Include Library → Manage Libraries…</b> (yoki chap tomondagi kitob belgisi).</li>
+      <li>Qidiruvga <b>DHT sensor library</b> deb yozing va <b>Adafruit</b> nashrini <b>Install</b> qiling.</li>
+      <li>Agar so‘rasa, <b>Adafruit Unified Sensor</b> ni ham o‘rnating (“Install all”).</li>
+    </ol>
+    <div class="note ok">TMP36 uchun kutubxona <b>kerak emas</b>.</div>
+  </div>
+
+  <div class="seg" id="codeSeg"></div>
+  <div class="card">
+    <h3 id="codeTitle"></h3>
+    <button class="btn sec copy" id="copyBtn">📋 Nusxa olish</button>
+    <div class="code" id="codeBox"></div>
+    <div id="codeExplain"></div>
+  </div>
+
+  <div class="card">
+    <h3>🖥️ Natijani qanday ko‘ramiz?</h3>
+    <ol>
+      <li>Yuqoridagi <b>Tools → Board → Arduino UNO</b> va <b>Port</b> ni tanlang.</li>
+      <li><b>Upload</b> (→) tugmasini bosing.</li>
+      <li><b>Tools → Serial Monitor</b> ni oching va pastdagi tezlikni <b>9600 baud</b> qiling.</li>
+      <li>Har 2 soniyada harorat va namlik chiqa boshlaydi.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>💧 Namlikni qanday tekshiramiz? (tajribalar)</h3>
+    <ol>
+      <li><b>Nafas tajribasi:</b> datchikka yaqinlashib yengil puflang. Nafasimiz nam, shuning uchun namlik <b>tez ko‘tariladi</b> (masalan, 50 % → 80 %).</li>
+      <li><b>Barmoq tajribasi:</b> barmog‘ingizni datchikka bir necha soniya tekkizing. Harorat <b>ko‘tariladi</b>.</li>
+      <li><b>Sochiq tajribasi:</b> ozgina nam salfetkani datchikdan 5–10 sm uzoqda ushlang. Namlik biroz oshadi. (Datchikni <b>hech qachon</b> suvga tegizmang!)</li>
+      <li>Qiymatlar asta-sekin avvalgi holatga qaytadi.</li>
+    </ol>
+    <table>
+      <tr><th>Namlik</th><th>Ma’nosi</th><th>Nima qilamiz?</th></tr>
+      <tr><td>40 % dan kam</td><td>🏜️ Havo quruq</td><td>Namlagich yoqamiz, o‘simlikka suv sepamiz</td></tr>
+      <tr><td>40–60 %</td><td>😊 Qulay</td><td>Hech narsa qilmaymiz</td></tr>
+      <tr><td>70 % dan ko‘p</td><td>💦 Juda nam</td><td>Xonani shamollatamiz</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🛠️ Xato chiqsa nima qilamiz?</h3>
+    <table>
+      <tr><th>Muammo</th><th>Sabab va yechim</th></tr>
+      <tr><td>“Xato! Datchik ulanishini tekshiring” yoki <code>nan</code></td><td>Simlar noto‘g‘ri yoki bo‘shab qolgan. VCC, GND va DATA ni qayta tekshiring. DATA pin kodda 2 bo‘lishi kerak.</td></tr>
+      <tr><td>Kompilyatsiya xatosi: <code>DHT.h: No such file</code></td><td>Kutubxona o‘rnatilmagan. Yuqoridagi qadamlarni bajaring.</td></tr>
+      <tr><td>Serial Monitor da g‘alati belgilar</td><td>Pastdagi tezlikni <b>9600 baud</b> qiling.</td></tr>
+      <tr><td>Natija o‘zgarmaydi</td><td>DHT sekin ishlaydi — 2 soniya kuting. Nafas bilan puflab sinab ko‘ring.</td></tr>
+      <tr><td>TMP36 juda issiq qiymat ko‘rsatadi</td><td>Oyoqchalar teskari ulangan bo‘lishi mumkin. USB ni uzing va yassi tomonni tekshiring.</td></tr>
+    </table>
+  </div>
+  <p style="text-align:center"><button class="btn" onclick="showTab('t-sim')">Keyingi: Simulyatsiya →</button></p>
+</section>
+
+<!-- ===================== 5. SIMULYATSIYA ===================== -->
+<section id="t-sim" class="tab">
+  <h2>Simulyatsiya: virtual Arduino</h2>
+  <div class="card">
+    <p>Datchikni tanlang, <b>haroratni</b> va <b>namlikni</b> siljitgich bilan o‘zgartiring va datchik Arduinoga qanday son yuborishini kuzating. Pastdagi “Serial Monitor” haqiqiy monitor kabi ishlaydi.</p>
+    <div class="seg" id="simSeg"></div>
+    <div class="grid g2">
+      <div>
+        <div class="wirebox" id="simBoard"></div>
+        <p style="margin:6px 0 0"><span class="pill">Arduino LED (13-pin):</span> <b id="ledTxt">o‘chiq</b> <small style="color:var(--mut)">— harorat/namlik qulay bo‘lmasa yonadi</small></p>
+      </div>
+      <div>
+        <div class="card" style="background:#f8fafc;margin:0 0 12px">
+          <b>🌍 Haqiqiy havo (siz boshqarasiz)</b>
+          <div style="margin-top:8px">🌡️ Harorat: <b id="rt">24</b> °C
+            <input type="range" id="slT" min="-20" max="60" step="1" value="24"></div>
+          <div style="margin-top:8px">💧 Namlik: <b id="rh">50</b> %
+            <input type="range" id="slH" min="0" max="100" step="1" value="50"></div>
+          <div id="tmpNote" class="note bad" style="display:none;margin:8px 0 0">TMP36 namlikni o‘lchay olmaydi!</div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+          <div class="card" style="margin:0"><small>Datchik ko‘rsatadi: harorat</small><div class="big" id="dT">--</div><div class="bar t"><i id="bT"></i></div><div id="stT" style="margin-top:6px"></div></div>
+          <div class="card" style="margin:0"><small>Datchik ko‘rsatadi: namlik</small><div class="big" id="dH">--</div><div class="bar"><i id="bH"></i></div><div id="stH" style="margin-top:6px"></div></div>
+        </div>
+        <div id="simWarn" class="note bad" style="display:none"></div>
+        <div id="tmpExtra" class="note info" style="display:none;margin-top:10px"></div>
+      </div>
+    </div>
+    <h3 style="margin-top:14px">🧪 Tajribalar</h3>
+    <div class="seg">
+      <button class="btn orange" onclick="pulse(sim.t+3,90,4500)">😮‍💨 Datchikka nafas olish</button>
+      <button class="btn orange" onclick="pulse(34,sim.h-8,4500)">🤏 Barmoq bilan ushlash</button>
+      <button class="btn orange" onclick="pulse(4,sim.h,4500)">❄️ Muzlatgichga solish</button>
+      <button class="btn sec" onclick="resetSim()">↩️ Asl holatga</button>
+    </div>
+    <h3>📟 Serial Monitor (9600 baud)</h3>
+    <div class="serial" id="simSerial"></div>
+    <div style="margin-top:8px"><button class="btn sec" id="pauseBtn">⏸ To‘xtatish</button> <button class="btn sec" onclick="document.getElementById('simSerial').textContent=''">🧹 Tozalash</button></div>
+  </div>
+  <p style="text-align:center"><button class="btn green" onclick="showTab('t-games')">Mustahkamlash: O‘yinlar 🎮 →</button></p>
+</section>
+
+<!-- ===================== 6. OYINLAR ===================== -->
+<section id="t-games" class="tab">
+  <h2>O‘yinlar bilan mustahkamlaymiz</h2>
+  <div class="seg" id="gameSeg">
+    <button data-g="g1" class="active">🧠 1. Viktorina</button>
+    <button data-g="g2">🔌 2. Simlarni o‘zing ula</button>
+    <button data-g="g3">🌱 3. Issiqxona qo‘riqchisi</button>
+  </div>
+
+  <!-- O'YIN 1 -->
+  <div id="g1" class="card gm"></div>
+
+  <!-- O'YIN 2 -->
+  <div id="g2" class="card gm" style="display:none">
+    <h3>🔌 Simlarni o‘zing ula!</h3>
+    <p>Datchikni tanlang. <b>1)</b> datchikning oyoqchasini bosing (u sariq bo‘ladi), <b>2)</b> keyin Arduinodagi mos pinni bosing. To‘g‘ri bo‘lsa sim paydo bo‘ladi, noto‘g‘ri bo‘lsa maslahat chiqadi. Ulangan simni olib tashlash uchun datchik oyoqchasini yana bosing.</p>
+    <div class="seg" id="g2Seg"></div>
+    <div id="g2Msg" class="note info">Boshlang: datchikning bir oyoqchasini bosing.</div>
+    <div class="wirebox" id="g2Board"></div>
+    <div style="margin:10px 0">
+      <button class="btn sec" id="g2Hint">💡 Maslahat</button>
+      <button class="btn sec" id="g2Reset">🔄 Qaytadan boshlash</button>
+      <span class="pill" id="g2Stat">Xatolar: 0</span>
+    </div>
+    <div id="g2Win" style="display:none"></div>
+  </div>
+
+  <!-- O'YIN 3 -->
+  <div id="g3" class="card gm" style="display:none"></div>
+</section>
+
+</main>
+<footer>Harorat va namlik datchigi • 7-sinf Robototexnika • Arduino darsi</footer>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a), rint=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- Tablar ---------- */
+function showTab(id){
+  $$('.tab').forEach(t=>t.classList.toggle('active',t.id===id));
+  $$('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('#nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+
+/* ---------- Datchik rasmlari ---------- */
+function dhtPic(kind){
+  const blue=kind==='DHT11';
+  const body=blue?'#3b9be8':'#f1f5f9', st=blue?'#1e6fb5':'#94a3b8', hole=blue?'#1d5f9c':'#cbd5e1', tx=blue?'#ffffff':'#334155';
+  let holes='';
+  for(let r=0;r<6;r++)for(let c=0;c<5;c++)holes+=`<rect x="${43+c*17}" y="${22+r*13}" width="11" height="8" rx="2" fill="${hole}"/>`;
+  const lab=blue?['DATA','VCC','GND']:['VCC','DATA','GND'];
+  return `<svg viewBox="0 0 160 235" role="img" aria-label="${kind} datchigi">
+  <rect x="25" y="8" width="110" height="140" rx="10" fill="${body}" stroke="${st}" stroke-width="3"/>
+  ${holes}
+  <text x="80" y="128" text-anchor="middle" font-size="19" font-weight="800" fill="${tx}">${kind}</text>
+  ${[50,80,110].map((x,i)=>`<rect x="${x-3}" y="148" width="6" height="58" rx="2" fill="#d4a017" stroke="#92710c"/><text x="${x}" y="224" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${lab[i]}</text>`).join('')}
+  </svg>`;
+}
+function tmpPic(){
+  return `<svg viewBox="0 0 160 235" role="img" aria-label="TMP36 datchigi">
+  <path d="M38 120 L38 72 Q38 16 80 16 Q122 16 122 72 L122 120 Z" fill="#1f2937" stroke="#0f172a" stroke-width="3"/>
+  <path d="M46 118 L46 74 Q46 26 80 26 Q114 26 114 74 L114 118 Z" fill="#273449"/>
+  <text x="80" y="82" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">TMP36</text>
+  <text x="80" y="104" text-anchor="middle" font-size="10" fill="#94a3b8">yassi tomon</text>
+  ${[50,80,110].map((x,i)=>`<rect x="${x-3}" y="120" width="6" height="86" rx="2" fill="#cbd5e1" stroke="#64748b"/><text x="${x}" y="224" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${['+Vs','Vout','GND'][i]}</text>`).join('')}
+  </svg>`;
+}
+$('#pic-dht11').innerHTML=dhtPic('DHT11');
+$('#pic-dht22').innerHTML=dhtPic('DHT22');
+$('#pic-tmp36').innerHTML=tmpPic();
+
+/* ---------- Datchik va Arduino modeli ---------- */
+const SENS={
+  DHT11:{pins:[{l:'DATA',r:'data'},{l:'VCC',r:'vcc'},{l:'GND',r:'gnd'}]},
+  DHT22:{pins:[{l:'VCC',r:'vcc'},{l:'DATA',r:'data'},{l:'GND',r:'gnd'}]},
+  TMP36:{pins:[{l:'+Vs',r:'vcc'},{l:'Vout',r:'out'},{l:'GND',r:'gnd'}]}
+};
+const SPY=[150,215,280], SPX=225;
+const AP=[];
+['GND','13','12','11','10','9','8','7','6','5','4','3','2'].forEach((l,i)=>AP.push({id:l==='GND'?'gnd_t':'d'+l,label:l,x:372+i*27,y:64,top:true}));
+[['v33','3.3V'],['v5','5V'],['gnd_b1','GND'],['gnd_b2','GND'],['vin','Vin'],['a0','A0'],['a1','A1'],['a2','A2'],['a3','A3']].forEach((p,i)=>AP.push({id:p[0],label:p[1],x:372+i*32,y:358,top:false}));
+const apById=id=>AP.find(p=>p.id===id);
+const WCOL={vcc:'#e11d48',gnd:'#111827',data:'#16a34a',out:'#16a34a'};
+
+function sensorBody(type){
+  if(type==='TMP36'){
+    return `<path d="M40 150 L40 120 Q40 80 90 80 Q140 80 140 120 L140 300 L40 300 Z" fill="#1f2937" stroke="#0f172a" stroke-width="3" transform="translate(0,0)"/>
+    <text x="90" y="190" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">TMP36</text>
+    <text x="90" y="212" text-anchor="middle" font-size="11" fill="#94a3b8">yassi tomon</text>`;
+  }
+  const blue=type==='DHT11';
+  const body=blue?'#3b9be8':'#f1f5f9', st=blue?'#1e6fb5':'#94a3b8', hole=blue?'#1d5f9c':'#cbd5e1', tx=blue?'#fff':'#334155';
+  let h='';
+  for(let r=0;r<6;r++)for(let c=0;c<5;c++)h+=`<rect x="${52+c*17}" y="${100+r*13}" width="11" height="8" rx="2" fill="${hole}"/>`;
+  return `<rect x="38" y="84" width="112" height="230" rx="10" fill="${body}" stroke="${st}" stroke-width="3"/>${h}
+  <text x="94" y="230" text-anchor="middle" font-size="20" font-weight="800" fill="${tx}">${type}</text>`;
+}
+function wirePath(si,pinId){
+  const p=apById(pinId), y1=SPY[si], cy=p.top?p.y-90:p.y+90;
+  return `M${SPX} ${y1} C ${SPX+150} ${y1}, ${p.x} ${cy}, ${p.x} ${p.y}`;
+}
+function boardSVG(type,wires,sel,hi){
+  const sp=SENS[type].pins;
+  let s=`<svg viewBox="0 -30 760 480" xmlns="http://www.w3.org/2000/svg">`;
+  s+=sensorBody(type);
+  sp.forEach((p,i)=>{
+    const y=SPY[i];
+    s+=`<line x1="${type==='TMP36'?140:150}" y1="${y}" x2="${SPX}" y2="${y}" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+    <text x="${type==='TMP36'?150:158}" y="${y-9}" font-size="13" font-weight="800" fill="#334155">${p.l}</text>`;
+  });
+  s+=`<rect x="330" y="30" width="400" height="380" rx="16" fill="#0d7c8a" stroke="#095963" stroke-width="4"/>
+  <rect x="296" y="150" width="60" height="80" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><text x="326" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">USB</text>
+  <rect x="372" y="48" width="352" height="30" rx="4" fill="#111827"/><rect x="372" y="344" width="276" height="30" rx="4" fill="#111827"/>
+  <rect x="470" y="170" width="170" height="52" rx="5" fill="#111827"/><text x="555" y="201" text-anchor="middle" font-size="14" font-weight="700" fill="#e5e7eb">ATmega328P</text>
+  <text x="555" y="270" text-anchor="middle" font-size="26" font-weight="800" fill="#e0f7fa">ARDUINO UNO</text>
+  <circle cx="690" cy="130" r="8" class="led" fill="#7f1d1d" stroke="#fecaca" stroke-width="2"/><text x="690" y="154" text-anchor="middle" font-size="11" fill="#e0f7fa">L (13)</text>`;
+  AP.forEach(p=>{
+    const lx=p.x, ly=p.top?p.y+26:p.y-14;
+    s+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="${p.top?10:11}" font-weight="700" fill="#e0f7fa">${p.label}</text>`;
+  });
+  // simlar
+  (wires||[]).forEach(w=>{
+    s+=`<path d="${wirePath(w.si,w.pin)}" fill="none" stroke="${WCOL[sp[w.si].r]}" stroke-width="6" stroke-linecap="round" opacity=".92"/>`;
+  });
+  AP.forEach(p=>{
+    const hl=hi&&hi.includes(p.id);
+    s+=`<circle class="ap" data-pin="${p.id}" cx="${p.x}" cy="${p.y}" r="${hl?11:9}" fill="${hl?'#34d399':'#fbbf24'}" stroke="${hl?'#065f46':'#78350f'}" stroke-width="2"/>`;
+  });
+  sp.forEach((p,i)=>{
+    const on=sel===i;
+    s+=`<circle class="sp" data-si="${i}" cx="${SPX}" cy="${SPY[i]}" r="11" fill="${on?'#facc15':'#e2e8f0'}" stroke="${on?'#b45309':'#475569'}" stroke-width="${on?5:3}"/>`;
+  });
+  return s+'</svg>';
+}
+function setLed(root,on){const l=$('.led',root);if(l){l.setAttribute('fill',on?'#ff3b3b':'#7f1d1d');l.setAttribute('stroke',on?'#fff':'#fecaca');l.setAttribute('r',on?10:8)}}
+
+/* ---------- 3. Ulash (statik rasm) ---------- */
+const CORRECT={DHT11:[['d2'],['v5'],['gnd_b1']],DHT22:[['v5'],['d2'],['gnd_b1']],TMP36:[['v5'],['a0'],['gnd_b1']]};
+const staticWires=t=>CORRECT[t].map((p,i)=>({si:i,pin:p[0]}));
+const ROLE_TXT={vcc:['VCC (+)','Ovqat (musbat)','5V','Qizil'],gnd:['GND (–)','Yer (manfiy)','GND','Qora'],data:['DATA','Ma’lumot (raqamli)','D2','Yashil'],out:['Vout','Ma’lumot (analog)','A0','Yashil']};
+let wireSel='DHT11';
+function renderWiring(){
+  $('#wireSeg').innerHTML=Object.keys(SENS).map(k=>`<button data-k="${k}" class="${k===wireSel?'active':''}">${k}</button>`).join('');
+  $$('#wireSeg button').forEach(b=>b.onclick=()=>{wireSel=b.dataset.k;renderWiring()});
+  $('#wireStatic').innerHTML=boardSVG(wireSel,staticWires(wireSel));
+  const rows=SENS[wireSel].pins.map(p=>{const r=ROLE_TXT[p.r];return `<tr><td><b>${p.l}</b></td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${r[3]} sim</td></tr>`}).join('');
+  $('#wireTable').innerHTML=`<tr><th>Datchik oyoqchasi</th><th>Vazifasi</th><th>Arduino pini</th><th>Sim rangi</th></tr>${rows}`;
+}
+renderWiring();
+
+/* ---------- 4. Kodlar ---------- */
+const CODES={
+ dht:{title:'1) DHT11 / DHT22 — harorat va namlik',code:`// Harorat va namlikni o‘lchash — DHT11 / DHT22
+// Kutubxona: "DHT sensor library" (Adafruit)
+#include <DHT.h>
+
+#define DHTPIN 2        // DATA simi Arduinoning 2-pinida
+#define DHTTYPE DHT11   // DHT22 bo‘lsa: DHT22 deb yozing
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(9600);                 // kompyuter bilan aloqa
+  Serial.println("DHT datchigi ishga tushdi!");
+  dht.begin();                        // datchikni yoqish
+}
+
+void loop() {
+  delay(2000);                        // datchik sekin: 2 soniya kuting
+
+  float namlik  = dht.readHumidity();     // namlik, %
+  float harorat = dht.readTemperature();  // harorat, °C
+
+  if (isnan(namlik) || isnan(harorat)) {  // o‘qib bo‘lmasa
+    Serial.println("Xato! Datchik ulanishini tekshiring.");
+    return;
+  }
+
+  Serial.print("Harorat: ");
+  Serial.print(harorat);
+  Serial.print(" °C   Namlik: ");
+  Serial.print(namlik);
+  Serial.println(" %");
+}`,exp:[['#include <DHT.h>','Datchik kutubxonasini qo‘shadi.'],['#define DHTPIN 2','DATA simi 2-pinga ulanganini bildiradi.'],['#define DHTTYPE DHT11','Qaysi datchik ekanini tanlaymiz (DHT11 yoki DHT22).'],['Serial.begin(9600)','Arduino va kompyuter orasida aloqa tezligini o‘rnatadi.'],['dht.readHumidity()','Datchikdan namlikni o‘qiydi.'],['dht.readTemperature()','Datchikdan haroratni o‘qiydi.'],['isnan(...)','O‘qish muvaffaqiyatsiz bo‘lsa, xato xabarini chiqaradi.'],['delay(2000)','2 soniya kutadi (datchik shuncha tez ishlaydi).']]},
+ tmp:{title:'2) TMP36 — faqat harorat (analog)',code:`// Haroratni o‘lchash — TMP36 (analog datchik)
+// Vs -> 5V,  Vout -> A0,  GND -> GND
+
+const int DATCHIK = A0;          // Vout simi A0 pinda
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int qiymat = analogRead(DATCHIK);            // 0 ... 1023
+  float kuchlanish = qiymat * 5.0 / 1024.0;    // volt
+  float harorat = (kuchlanish - 0.5) * 100.0;  // °C
+
+  Serial.print("ADC: ");
+  Serial.print(qiymat);
+  Serial.print("   Kuchlanish: ");
+  Serial.print(kuchlanish);
+  Serial.print(" V   Harorat: ");
+  Serial.print(harorat);
+  Serial.println(" °C");
+
+  delay(1000);
+}`,exp:[['analogRead(A0)','Kuchlanishni 0 dan 1023 gacha son sifatida o‘qiydi (0 V = 0, 5 V = 1023).'],['qiymat * 5.0 / 1024.0','Sonni voltga aylantiradi.'],['(kuchlanish - 0.5) * 100','Voltni gradusga aylantiradi: 0,75 V → 25 °C.'],['delay(1000)','1 soniya kutadi.']]},
+ chk:{title:'3) Namlikni tekshiruvchi dastur (LED bilan)',code:`// Namlikni va haroratni tekshirish + ogohlantirish LED
+// DHT DATA -> D2,  LED (+) -> D13 (220 ohm rezistor orqali), LED (-) -> GND
+#include <DHT.h>
+
+#define DHTPIN 2
+#define DHTTYPE DHT11     // yoki DHT22
+const int LED = 13;
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED, OUTPUT);
+  dht.begin();
+}
+
+void loop() {
+  delay(2000);
+  float namlik  = dht.readHumidity();
+  float harorat = dht.readTemperature();
+
+  if (isnan(namlik) || isnan(harorat)) {
+    Serial.println("Xato! Simlarni tekshiring.");
+    return;
+  }
+
+  Serial.print(harorat);
+  Serial.print(" °C | ");
+  Serial.print(namlik);
+  Serial.print(" % -> ");
+
+  if (namlik < 40) {
+    Serial.println("Havo quruq. Namlagich kerak!");
+  } else if (namlik <= 60) {
+    Serial.println("Namlik qulay.");
+  } else {
+    Serial.println("Havo nam. Xonani shamollating!");
+  }
+
+  // Qulay bo‘lmasa LED yonadi
+  if (harorat > 30 || namlik < 40 || namlik > 70) {
+    digitalWrite(LED, HIGH);
+  } else {
+    digitalWrite(LED, LOW);
+  }
+}`,exp:[['pinMode(LED, OUTPUT)','13-pinni chiqish (LED yoqish) qilib belgilaydi.'],['if (namlik < 40) ...','Namlikni shartlar bilan tekshiradi: quruq, qulay yoki nam.'],['digitalWrite(LED, HIGH)','LED ni yoqadi (LOW — o‘chiradi).'],['||','“yoki” degani: shartlardan bittasi to‘g‘ri bo‘lsa yetadi.']]}
+};
+function hl(code){
+  const esc=code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return esc.replace(/(\/\/.*$)|(#\w+)|(\b(?:void|float|int|const|if|else|return|define|HIGH|LOW|OUTPUT)\b)|("[^"\n]*")|(\b(?:pinMode|digitalWrite|analogRead|delay|isnan|begin|println|print|readHumidity|readTemperature|setup|loop)\b)|(\b\d+\.?\d*\b)/gm,
+   (m,c,p,k,s,f,n)=>c?`<span class="c">${c}</span>`:p?`<span class="p">${p}</span>`:k?`<span class="k">${k}</span>`:s?`<span class="s">${s}</span>`:f?`<span class="f">${f}</span>`:`<span class="n">${n}</span>`);
+}
+let codeSel='dht';
+function renderCode(){
+  const names={dht:'DHT11 / DHT22',tmp:'TMP36',chk:'Namlikni tekshirish'};
+  $('#codeSeg').innerHTML=Object.keys(CODES).map(k=>`<button data-k="${k}" class="${k===codeSel?'active':''}">${names[k]}</button>`).join('');
+  $$('#codeSeg button').forEach(b=>b.onclick=()=>{codeSel=b.dataset.k;renderCode()});
+  const c=CODES[codeSel];
+  $('#codeTitle').textContent=c.title;
+  $('#codeBox').innerHTML=hl(c.code);
+  $('#codeExplain').innerHTML='<h3 style="margin-top:12px">📖 Kod nimani anglatadi?</h3><div class="scroll"><table><tr><th>Qator</th><th>Tushuntirish</th></tr>'+c.exp.map(e=>`<tr><td><code>${e[0].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</code></td><td>${e[1]}</td></tr>`).join('')+'</table></div>';
+}
+$('#copyBtn').onclick=()=>{
+  const txt=CODES[codeSel].code;
+  const done=()=>{$('#copyBtn').textContent='✅ Nusxa olindi';setTimeout(()=>$('#copyBtn').textContent='📋 Nusxa olish',1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback)}else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+};
+renderCode();
+
+/* ---------- Sensor o'qish modeli ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function readSensor(type,t,h){
+  if(type==='DHT11'){
+    const tt=Math.round(t+(Math.random()-.5)*2), hh=Math.round(clamp(h+(Math.random()-.5)*4,0,100));
+    const warn=(t<0||t>50)?'DHT11 harorat oralig‘i 0…50 °C. Bu qiymat aniq emas!':(h<20||h>80)?'DHT11 namlik oralig‘i 20…80 %. Bu qiymat aniq emas!':'';
+    return {t:tt,h:hh,warn,line:`Harorat: ${tt.toFixed(2)} °C   Namlik: ${hh.toFixed(2)} %`};
+  }
+  if(type==='DHT22'){
+    const tt=+(t+(Math.random()-.5)*.6).toFixed(1), hh=+clamp(h+(Math.random()-.5)*2,0,100).toFixed(1);
+    const warn=(t<-40||t>80)?'DHT22 harorat oralig‘i −40…80 °C.':'';
+    return {t:tt,h:hh,warn,line:`Harorat: ${tt.toFixed(2)} °C   Namlik: ${hh.toFixed(2)} %`};
+  }
+  const v=clamp(0.5+t/100+(Math.random()-.5)*.006,0,5), adc=clamp(Math.round(v/5*1024),0,1023);
+  const volt=adc*5/1024, tt=(volt-0.5)*100;
+  const warn=(t<-40||t>125)?'TMP36 harorat oralig‘i −40…125 °C.':'';
+  return {t:+tt.toFixed(1),h:null,adc,volt,warn,line:`ADC: ${adc}   Kuchlanish: ${volt.toFixed(2)} V   Harorat: ${tt.toFixed(2)} °C`};
+}
+const tStatus=t=>t<18?['🥶 Sovuq','#dbeafe']:t<=26?['😊 Qulay','#dcfce7']:t<=30?['🙂 Iliq','#fef3c7']:['🥵 Issiq','#fee2e2'];
+const hStatus=h=>h<40?['🏜️ Quruq havo','#fef3c7']:h<=60?['😊 Qulay namlik','#dcfce7']:h<=70?['🙂 Sal nam','#dbeafe']:['💦 Juda nam','#fee2e2'];
+
+/* ---------- 5. Simulyatsiya ---------- */
+const sim={sensor:'DHT11',t:24,h:50,base:{t:24,h:50},paused:false,last:null};
+let animId=0;
+function simBoardRender(){ $('#simBoard').innerHTML=boardSVG(sim.sensor,staticWires(sim.sensor)); }
+function simSeg(){
+  $('#simSeg').innerHTML=Object.keys(SENS).map(k=>`<button data-k="${k}" class="${k===sim.sensor?'active':''}">${k}</button>`).join('');
+  $$('#simSeg button').forEach(b=>b.onclick=()=>{sim.sensor=b.dataset.k;simSeg();simBoardRender();$('#simSerial').textContent='';render()});
+}
+function syncSliders(){ $('#slT').value=Math.round(sim.t); $('#slH').value=Math.round(sim.h); }
+function render(){
+  const tmp=sim.sensor==='TMP36';
+  $('#rt').textContent=Math.round(sim.t); $('#rh').textContent=Math.round(sim.h);
+  $('#slH').disabled=tmp; $('#tmpNote').style.display=tmp?'block':'none';
+  const r=readSensor(sim.sensor,sim.t,sim.h); sim.last=r;
+  $('#dT').textContent=r.t+' °C'; $('#bT').style.width=clamp((r.t+20)/80*100,0,100)+'%';
+  const ts=tStatus(r.t); $('#stT').innerHTML=`<span class="chip" style="background:${ts[1]}">${ts[0]}</span>`;
+  if(tmp){
+    $('#dH').textContent='—'; $('#bH').style.width='0%'; $('#stH').innerHTML='<span class="chip" style="background:#e2e8f0">Datchikda yo‘q</span>';
+    $('#tmpExtra').style.display='block';
+    $('#tmpExtra').innerHTML=`🔬 Arduino avval <b>${r.adc}</b> sonini o‘qiydi → kuchlanish <b>${r.volt.toFixed(2)} V</b> → harorat = (${r.volt.toFixed(2)} − 0,5) × 100 = <b>${r.t} °C</b>`;
+  }else{
+    $('#dH').textContent=r.h+' %'; $('#bH').style.width=r.h+'%';
+    const hs=hStatus(r.h); $('#stH').innerHTML=`<span class="chip" style="background:${hs[1]}">${hs[0]}</span>`;
+    $('#tmpExtra').style.display='none';
+  }
+  const w=$('#simWarn'); w.style.display=r.warn?'block':'none'; w.textContent='⚠️ '+r.warn;
+  const bad=tmp?(r.t>30):(r.t>30||r.h<40||r.h>70);
+  setLed($('#simBoard'),bad); $('#ledTxt').textContent=bad?'yonmoqda 🔴':'o‘chiq ⚫';
+}
+function printSerial(){
+  if(sim.paused||!$('#t-sim').classList.contains('active'))return;
+  const box=$('#simSerial'), r=sim.last||readSensor(sim.sensor,sim.t,sim.h);
+  box.textContent+=r.line+'\n';
+  const lines=box.textContent.split('\n'); if(lines.length>40)box.textContent=lines.slice(-30).join('\n');
+  box.scrollTop=box.scrollHeight;
+}
+$('#slT').oninput=e=>{animId++;sim.t=+e.target.value;sim.base.t=sim.t;render()};
+$('#slH').oninput=e=>{animId++;sim.h=+e.target.value;sim.base.h=sim.h;render()};
+function animateTo(tt,hh,ms){
+  const id=++animId,t0=sim.t,h0=sim.h,st=performance.now();
+  (function step(n){ if(id!==animId)return;
+    const k=Math.min(1,(n-st)/ms);
+    sim.t=t0+(tt-t0)*k; sim.h=h0+(hh-h0)*k; syncSliders(); render();
+    if(k<1)requestAnimationFrame(step);
+  })(st);
+}
+function pulse(tt,hh,hold){
+  tt=clamp(tt,-20,60); hh=clamp(hh,0,100);
+  animateTo(tt,hh,700);
+  const id=animId;
+  setTimeout(()=>{ if(id===animId)animateTo(sim.base.t,sim.base.h,2500) },hold);
+}
+function resetSim(){ animateTo(sim.base.t,sim.base.h,600) }
+$('#pauseBtn').onclick=()=>{sim.paused=!sim.paused;$('#pauseBtn').textContent=sim.paused?'▶️ Davom ettirish':'⏸ To‘xtatish'};
+simSeg(); simBoardRender(); render();
+setInterval(()=>{render();printSerial()},1600);
+
+/* ---------- 6. O'yinlar: tab ---------- */
+$$('#gameSeg button').forEach(b=>b.onclick=()=>{
+  $$('#gameSeg button').forEach(x=>x.classList.toggle('active',x===b));
+  $$('.gm').forEach(g=>g.style.display=g.id===b.dataset.g?'block':'none');
+});
+
+/* ---------- O'yin 1: Viktorina ---------- */
+const QS=[
+ {q:'DHT11 datchigi nimalarni o‘lchaydi?',a:['Faqat harorat','Harorat va namlik','Faqat bosim','Yorug‘lik va tovush'],c:1,e:'DHT11 ichida ham harorat, ham namlik sezuvchi bor.'},
+ {q:'TMP36 datchigi nimani o‘lchaydi?',a:['Namlikni','Haroratni va namlikni','Faqat haroratni','Masofani'],c:2,e:'TMP36 faqat harorat datchigi. Namlikni o‘lchash uchun DHT kerak.'},
+ {q:'Nisbiy namlik qaysi birlikda o‘lchanadi?',a:['Gradus (°C)','Foiz (%)','Volt (V)','Metr (m)'],c:1,e:'Namlik foiz bilan o‘lchanadi: 0 % — quruq, 100 % — juda nam.'},
+ {q:'Qaysi datchik aniqroq o‘lchaydi?',a:['DHT11','DHT22','Ikkalasi bir xil','Hech biri'],c:1,e:'DHT22 aniqligi ± 0,5 °C, DHT11 esa ± 2 °C.'},
+ {q:'DHT11 ning harorat o‘lchash oralig‘i qanday?',a:['−40 … 80 °C','0 … 50 °C','100 … 200 °C','−100 … 0 °C'],c:1,e:'DHT11 0 dan 50 °C gacha ishlaydi.'},
+ {q:'TMP36 qanday signal beradi?',a:['Raqamli','Analog (kuchlanish)','Radio','Yorug‘lik'],c:1,e:'TMP36 haroratga qarab o‘zgaradigan kuchlanish beradi — bu analog signal.'},
+ {q:'Darsdagi dasturda DHT ning DATA simi qaysi pinga ulanadi?',a:['A0','5V','D2','GND'],c:2,e:'Kodda #define DHTPIN 2 deb yozilgan, ya’ni D2.'},
+ {q:'Datchikning VCC oyoqchasi qayerga ulanadi?',a:['GND','5V','D13','A5'],c:1,e:'VCC — datchikka ovqat beradi, shuning uchun 5V ga ulanadi.'},
+ {q:'GND nimani bildiradi?',a:['Musbat ovqat','Yer (manfiy qutb)','Ma’lumot yo‘li','Dastur nomi'],c:1,e:'GND — “yer”, ya’ni manfiy (–) qutb.'},
+ {q:'Xonada qulay nisbiy namlik qancha?',a:['0–10 %','40–60 %','90–100 %','120 %'],c:1,e:'Odam uchun 40–60 % namlik qulay hisoblanadi.'},
+ {q:'Serial Monitor da xato yoki “nan” chiqdi. Birinchi nima qilamiz?',a:['Kompyuterni o‘chiramiz','Simlar ulanishini tekshiramiz','Datchikni suvga solamiz','Hech narsa qilmaymiz'],c:1,e:'Ko‘pincha sabab — noto‘g‘ri yoki bo‘shab qolgan sim.'},
+ {q:'TMP36 ning Vout simi qaysi pinga ulanadi?',a:['D2','D13','A0','Vin'],c:2,e:'Analog signal Arduinoning analog pinida (A0) o‘qiladi.'},
+ {q:'DHT22 ni eng kamida necha soniyada bir marta o‘qish mumkin?',a:['0,01 soniya','2 soniya','1 daqiqa','1 soat'],c:1,e:'DHT22 sekin: 2 soniyada 1 marta o‘lchaydi.'},
+ {q:'Serial.begin(9600) nima uchun kerak?',a:['LED ni yoqish uchun','Kompyuter bilan aloqa tezligini o‘rnatish uchun','Datchikni sovitish uchun','Dasturni o‘chirish uchun'],c:1,e:'9600 — aloqa tezligi (baud). Serial Monitor ham 9600 bo‘lishi kerak.'},
+ {q:'Xonada namlik 85 %. Nima qilish yaxshi?',a:['Namlagich yoqish','Xonani shamollatish','Hech narsa','Suv sepish'],c:1,e:'Havo juda nam bo‘lsa, shamollatish kerak.'},
+ {q:'Kutubxona nima?',a:['Kitob do‘koni','Tayyor kodlar to‘plami','Arduino turi','Simning turi'],c:1,e:'Kutubxona — boshqalar yozgan tayyor kodlar, uni biz #include bilan qo‘shamiz.'},
+ {q:'TMP36 da harorat qaysi formula bilan hisoblanadi?',a:['(kuchlanish − 0,5) × 100','kuchlanish + 100','kuchlanish ÷ 2','5 − kuchlanish'],c:0,e:'0,75 V bo‘lsa: (0,75 − 0,5) × 100 = 25 °C.'},
+ {q:'Qaysi holatda qisqa tutashuv xavfi bor?',a:['VCC ni 5V ga ulaganda','VCC va GND simlari bir-biriga tegib ketganda','DATA ni D2 ga ulaganda','USB ulanganda'],c:1,e:'Plyus (+) va minus (–) tegib ketsa, qisqa tutashuv bo‘ladi — bu xavfli.'}
+];
+const G1={list:[],i:0,score:0,locked:false};
+function g1Start(){G1.list=shuffle(QS).slice(0,10).map(q=>{const idx=shuffle(q.a.map((t,i)=>i));return {q:q.q,a:idx.map(i=>q.a[i]),c:idx.indexOf(q.c),e:q.e}});G1.i=0;G1.score=0;G1.locked=false;g1Render()}
+function g1Render(){
+  const el=$('#g1');
+  if(G1.i>=G1.list.length){
+    const s=G1.score,n=G1.list.length,st=s>=9?'⭐⭐⭐':s>=7?'⭐⭐':s>=5?'⭐':'💪';
+    el.innerHTML=`<h3>🧠 Viktorina tugadi!</h3><div style="text-align:center"><div class="big">${s} / ${n}</div><div style="font-size:40px">${st}</div><p>${s>=9?'Ajoyib! Siz datchiklar ustasisiz!':s>=7?'Juda yaxshi! Yana bir oz mashq qiling.':s>=5?'Yomon emas. Darsni qayta ko‘rib chiqing.':'Hech qisi yo‘q! Darsni qayta o‘qib, yana urinib ko‘ring.'}</p><button class="btn" id="g1Again">🔄 Qaytadan o‘ynash</button></div>`;
+    $('#g1Again').onclick=g1Start; return;
+  }
+  const q=G1.list[G1.i];
+  el.innerHTML=`<h3>🧠 Viktorina</h3><div class="prog"><i style="width:${G1.i/G1.list.length*100}%"></i></div>
+  <small>Savol ${G1.i+1} / ${G1.list.length} • To‘g‘ri javoblar: ${G1.score}</small>
+  <div class="quizq">${q.q}</div>
+  ${q.a.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}
+  <div id="g1Fb"></div>`;
+  $$('#g1 .opt').forEach(b=>b.onclick=()=>g1Answer(+b.dataset.i));
+}
+function g1Answer(i){
+  if(G1.locked)return; G1.locked=true;
+  const q=G1.list[G1.i], ok=i===q.c; if(ok)G1.score++;
+  $$('#g1 .opt').forEach((b,k)=>{b.disabled=true;if(k===q.c)b.classList.add('right');else if(k===i)b.classList.add('wrong')});
+  $('#g1Fb').innerHTML=`<div class="note ${ok?'ok':'bad'}"><b>${ok?'✅ To‘g‘ri!':'❌ Noto‘g‘ri.'}</b> ${q.e}</div><button class="btn" id="g1Next">${G1.i+1>=G1.list.length?'Natijani ko‘rish':'Keyingi savol →'}</button>`;
+  $('#g1Next').onclick=()=>{G1.i++;G1.locked=false;g1Render()};
+}
+g1Start();
+
+/* ---------- O'yin 2: Simlarni ula ---------- */
+const G2={type:'DHT11',conn:{},sel:null,err:0,hints:0,done:false,hi:[]};
+function g2Msg(t,cls){const m=$('#g2Msg');m.className='note '+(cls||'info');m.innerHTML=t}
+function g2Targets(role){return role==='vcc'?['v5']:role==='gnd'?['gnd_t','gnd_b1','gnd_b2']:role==='data'?['d2']:['a0']}
+function g2Evaluate(si,pin){
+  const role=SENS[G2.type].pins[si].r, ok=g2Targets(role).includes(pin);
+  if(ok)return {ok:true};
+  const pw=['v5','v33','vin'].includes(pin), gnd=pin.startsWith('gnd'), dig=/^d\d+$/.test(pin), ana=/^a\d$/.test(pin);
+  let h='';
+  if(role==='vcc'){
+    if(gnd)h='⚠️ Qisqa tutashuv xavfi! VCC (+) ni GND (–) ga ulab bo‘lmaydi.';
+    else if(pin==='v33')h='3,3 V ga ulansa ham ishlashi mumkin, lekin bu darsda datchikni <b>5V</b> ga ulaymiz.';
+    else if(pin==='vin')h='Vin — tashqi manba uchun. Datchik ovqati <b>5V</b> pinidan olinadi.';
+    else h='VCC — datchikka ovqat beradi. Uni Arduinoning <b>5V</b> piniga ulang.';
+  }else if(role==='gnd'){
+    if(pw)h='⚠️ Qisqa tutashuv xavfi! GND — “yer” (–). Uni <b>GND</b> pinlaridan biriga ulang.';
+    else h='GND ni Arduinodagi <b>GND</b> pinlaridan biriga ulang.';
+  }else if(role==='data'){
+    if(ana)h='A0–A5 analog pinlar. DHT raqamli datchik, shuning uchun DATA ni raqamli <b>D2</b> ga ulaymiz.';
+    else if(dig)h='Dasturimizda DATA simi <b>2-pin</b> (DHTPIN 2) ga yozilgan. Shu pinga ulang.';
+    else h='DATA — ma’lumot yo‘li, ovqat emas. Uni raqamli <b>D2</b> pinga ulang.';
+  }else{
+    if(dig)h='TMP36 <b>analog</b> signal beradi, shuning uchun analog pin (<b>A0</b>) kerak.';
+    else if(ana)h='Dasturimiz <b>A0</b> pinni o‘qiydi. Vout ni A0 ga ulang.';
+    else h='Vout — ma’lumot yo‘li, ovqat emas. Uni analog <b>A0</b> pinga ulang.';
+  }
+  return {ok:false,hint:h};
+}
+function g2Render(){
+  const wires=Object.entries(G2.conn).map(([si,pin])=>({si:+si,pin}));
+  $('#g2Board').innerHTML=boardSVG(G2.type,wires,G2.sel,G2.hi);
+  $('#g2Stat').textContent='Xatolar: '+G2.err;
+  $('#g2Seg').innerHTML=Object.keys(SENS).map(k=>`<button data-k="${k}" class="${k===G2.type?'active':''}">${k}</button>`).join('');
+  $$('#g2Seg button').forEach(b=>b.onclick=()=>{G2.type=b.dataset.k;g2Reset()});
+  setLed($('#g2Board'),G2.done);
+  if(G2.done){
+    const st=G2.err===0&&G2.hints===0?'⭐⭐⭐':G2.err<=2?'⭐⭐':'⭐';
+    $('#g2Win').style.display='block';
+    $('#g2Win').innerHTML=`<div class="note ok"><b>🎉 Barakalla! Hamma simlar to‘g‘ri ulandi!</b> Natija: ${st} (xatolar: ${G2.err}, maslahatlar: ${G2.hints})</div>
+    <button class="btn green" id="g2Run">▶️ Dasturni yuklash va ishga tushirish</button>
+    <div class="serial" id="g2Serial" style="display:none;margin-top:10px;height:150px"></div>`;
+    $('#g2Run').onclick=g2Run;
+  }else $('#g2Win').style.display='none';
+}
+let g2Timer=null;
+function g2Run(){
+  const box=$('#g2Serial'); box.style.display='block'; box.textContent='Dastur yuklandi...\n';
+  clearInterval(g2Timer);
+  g2Timer=setInterval(()=>{
+    if(!$('#g2Serial')){clearInterval(g2Timer);return}
+    const t=rnd(22,26),h=rnd(42,58); const r=readSensor(G2.type,t,h);
+    box.textContent+=r.line+'\n'; box.scrollTop=box.scrollHeight;
+  },1200);
+}
+function g2Reset(){clearInterval(g2Timer);G2.conn={};G2.sel=null;G2.err=0;G2.hints=0;G2.done=false;G2.hi=[];g2Msg('Boshlang: datchikning bir oyoqchasini bosing.','info');g2Render()}
+$('#g2Board').addEventListener('click',e=>{
+  if(G2.done)return;
+  const sp=e.target.closest('.sp'), ap=e.target.closest('.ap');
+  if(sp){
+    const si=+sp.dataset.si;
+    if(G2.conn[si]){delete G2.conn[si];G2.sel=null;G2.hi=[];g2Msg('Sim olib tashlandi. Qaytadan urinib ko‘ring.','info')}
+    else{G2.sel=si;G2.hi=[];g2Msg(`<b>${SENS[G2.type].pins[si].l}</b> tanlandi. Endi Arduinodagi mos pinni bosing.`,'info')}
+    g2Render();
+  }else if(ap){
+    if(G2.sel===null){g2Msg('Avval <b>datchik oyoqchasini</b> (chap tomondagi doira) bosing.','');return}
+    const pin=ap.dataset.pin;
+    if(Object.values(G2.conn).includes(pin)){g2Msg('Bu pin band. Boshqa pinni tanlang.','');return}
+    const r=g2Evaluate(G2.sel,pin);
+    if(r.ok){
+      G2.conn[G2.sel]=pin;G2.sel=null;G2.hi=[];
+      if(Object.keys(G2.conn).length===3){G2.done=true;g2Msg('✅ Hammasi to‘g‘ri!','ok')}
+      else g2Msg('✅ To‘g‘ri ulandi! Keyingi oyoqchani tanlang.','ok');
+    }else{
+      G2.err++;G2.sel=null;G2.hi=[];g2Msg('❌ '+r.hint,'bad');
+      const b=$('#g2Board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    }
+    g2Render();
+  }
+});
+$('#g2Hint').onclick=()=>{
+  if(G2.done)return;
+  const sp=SENS[G2.type].pins, si=sp.findIndex((p,i)=>!G2.conn[i]); if(si<0)return;
+  G2.hints++; G2.sel=si; G2.hi=g2Targets(sp[si].r).filter(x=>!Object.values(G2.conn).includes(x));
+  const nm={vcc:'5V',gnd:'GND',data:'D2',out:'A0'}[sp[si].r];
+  g2Msg(`💡 Maslahat: <b>${sp[si].l}</b> oyoqchasini Arduinoning <b>${nm}</b> piniga ulang (yashil bilan belgilandi).`,'');
+  g2Render();
+};
+$('#g2Reset').onclick=g2Reset;
+g2Render();
+
+/* ---------- O'yin 3: Issiqxona qo'riqchisi ---------- */
+const G3={round:0,max:12,score:0,lives:3,streak:0,cur:null,left:0,timer:null,lock:false,running:false};
+const ACT={fan:'🌀 Ventilyator',heat:'🔥 Isitgich',humid:'💧 Namlagich',ok:'✅ Hammasi joyida'};
+function g3Intro(){
+  clearInterval(G3.timer);
+  $('#g3').innerHTML=`<h3>🌱 Issiqxona qo‘riqchisi</h3>
+  <p>Issiqxonadagi DHT22 datchigi ko‘rsatkichlarni yuboradi. Siz qoidaga qarab <b>to‘g‘ri qurilmani</b> yoqing. Har bir qaror uchun <b>8 soniya</b> vaqt bor. 3 ta xato qilsangiz o‘yin tugaydi.</p>
+  <div class="grid g2"><table><tr><th>Ko‘rsatkich</th><th>Nima qilamiz?</th></tr>
+  <tr><td>Harorat <b>30 °C dan baland</b></td><td>🌀 Ventilyator</td></tr>
+  <tr><td>Harorat <b>18 °C dan past</b></td><td>🔥 Isitgich</td></tr>
+  <tr><td>Namlik <b>40 % dan kam</b></td><td>💧 Namlagich</td></tr>
+  <tr><td>Namlik <b>70 % dan ko‘p</b></td><td>🌀 Ventilyator</td></tr>
+  <tr><td>Hammasi me’yorda (18–30 °C va 40–70 %)</td><td>✅ Hammasi joyida</td></tr></table>
+  <div class="note info">Bu qoidalarni Arduino dasturida <code>if</code> shartlari bilan yozish mumkin. Mana shunday: <code>if (harorat &gt; 30) ventilyatorni yoq;</code></div></div>
+  <button class="btn green" id="g3Go">▶️ O‘yinni boshlash</button>`;
+  $('#g3Go').onclick=g3Start;
+}
+function g3Gen(){
+  const k=rint(0,4);
+  const c={0:{t:rnd(20,28),h:rnd(45,65),a:'ok'},1:{t:rnd(31,38),h:rnd(45,65),a:'fan'},2:{t:rnd(8,16),h:rnd(45,65),a:'heat'},3:{t:rnd(20,28),h:rnd(15,35),a:'humid'},4:{t:rnd(20,28),h:rnd(75,95),a:'fan'}}[k];
+  return {t:+c.t.toFixed(1),h:+c.h.toFixed(1),a:c.a};
+}
+function g3Start(){G3.round=0;G3.score=0;G3.lives=3;G3.streak=0;G3.running=true;g3Next()}
+function g3Hearts(){return '❤️'.repeat(G3.lives)+'🖤'.repeat(3-G3.lives)}
+function g3Next(){
+  clearInterval(G3.timer);
+  if(G3.round>=G3.max||G3.lives<=0)return g3End();
+  G3.round++;G3.cur=g3Gen();G3.left=8;G3.lock=false;
+  const c=G3.cur;
+  const plant=c.t>30?'🥵':c.t<18?'🥶':c.h<40?'🥀':c.h>70?'🍄':'🌱';
+  $('#g3').innerHTML=`<h3>🌱 Issiqxona qo‘riqchisi</h3>
+  <div class="prog"><i id="g3Prog" style="width:100%;background:var(--orange)"></i></div>
+  <p><span class="pill">Savol ${G3.round}/${G3.max}</span> <span class="pill">Ball: ${G3.score}</span> <span class="pill">${g3Hearts()}</span> <span class="pill">🔥 Ketma-ket: ${G3.streak}</span></p>
+  <div style="text-align:center;margin:10px 0">
+    <div class="lcd">DHT22<br>Harorat: ${c.t.toFixed(1)} °C<br>Namlik : ${c.h.toFixed(1)} %</div>
+    <div style="font-size:54px;margin-top:6px">${plant}</div>
+  </div>
+  <div class="acts">${Object.entries(ACT).map(([k,v])=>`<button class="btn ${k==='ok'?'green':''}" data-a="${k}">${v}</button>`).join('')}</div>
+  <div id="g3Fb" style="margin-top:12px"></div>`;
+  $$('#g3 .acts button').forEach(b=>b.onclick=()=>g3Answer(b.dataset.a));
+  G3.timer=setInterval(()=>{
+    G3.left-=0.1; const p=$('#g3Prog'); if(p)p.style.width=Math.max(0,G3.left/8*100)+'%';
+    if(G3.left<=0){clearInterval(G3.timer);g3Answer(null)}
+  },100);
+}
+function g3Answer(a){
+  if(G3.lock)return; G3.lock=true; clearInterval(G3.timer);
+  const right=G3.cur.a, ok=a===right;
+  let msg;
+  if(ok){const bonus=Math.round(G3.left);G3.streak++;const pts=10+bonus;G3.score+=pts;msg=`<div class="note ok"><b>✅ To‘g‘ri!</b> +${pts} ball (tezlik bonusi: ${bonus})</div>`}
+  else{G3.lives--;G3.streak=0;msg=`<div class="note bad"><b>${a===null?'⏰ Vaqt tugadi!':'❌ Noto‘g‘ri.'}</b> To‘g‘ri javob: ${ACT[right]}.</div>`}
+  $$('#g3 .acts button').forEach(b=>{b.disabled=true;if(b.dataset.a===right)b.style.outline='4px solid #16a34a'});
+  $('#g3Fb').innerHTML=msg;
+  setTimeout(g3Next,1500);
+}
+function g3End(){
+  clearInterval(G3.timer);
+  const s=G3.score,won=G3.lives>0,st=s>=180?'⭐⭐⭐':s>=110?'⭐⭐':s>=50?'⭐':'💪';
+  $('#g3').innerHTML=`<h3>🌱 O‘yin tugadi</h3><div style="text-align:center"><div style="font-size:50px">${won?'🏆':'😢'}</div>
+  <div class="big">${s} ball</div><div style="font-size:36px">${st}</div>
+  <p>${won?'Issiqxona omon! Siz haqiqiy qo‘riqchisiz!':'O‘simliklar zarar ko‘rdi. Qoidalarni qayta o‘qib, yana urinib ko‘ring!'}</p>
+  <button class="btn" id="g3Again">🔄 Qaytadan o‘ynash</button></div>`;
+  $('#g3Again').onclick=g3Intro;
+}
+g3Intro();
+</script>
+</body>
+</html>
